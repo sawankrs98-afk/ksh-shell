@@ -3,12 +3,11 @@
 
 #include "lexer.h"
 
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdbool.h>
-#include<stdint.h>
 #include <inttypes.h> // Includes stdint.h automatically
 #include <limits.h>
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #endif
