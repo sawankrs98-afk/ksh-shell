@@ -1,9 +1,12 @@
 #define _POSIX_C_SOURCE 200809L
+
+#include "lexer.h"
+#include "parser.h"
+#include "executor.h"
+
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
-#include "lexer.h"
-#include "parser.h"
 #include <sys/types.h> // for ssize_t.
 #include <stdlib.h> // for the free() func.
 
@@ -65,27 +68,11 @@ int main(void) {
     const char *parse_err = parse(&vec, &pipeline);
     if(parse_err != NULL) {
         fprintf(stderr, "ksh : %s\n", parse_err);
+        free_pipeline(&pipeline);
         continue;
     }
 
-    // printing the parsed pipeline.
-    for(size_t i=0 ; i<pipeline.length; i++) {
-        Command cmd = pipeline.commands[i];
-        printf("Command %zu:\n", i);
-        printf("  Words : ");
-        for(size_t j=0 ; j<cmd.word_length; j++) {
-            printf("[");
-            fwrite(input + cmd.words[j].start, 1, cmd.words[j].length, stdout);
-            printf("] ");
-        }
-        putchar('\n');
-
-        for(size_t j=0 ; j<cmd.redir_count; j++) {
-            printf("  Redir (type %d) : ", cmd.redirs[j].kind);
-            fwrite(input + cmd.redirs[j].target.start, 1, cmd.redirs[j].target.length, stdout);
-            putchar('\n');
-        }
-    }
+    status = execute_pipeline(input, &pipeline);
 
     free_pipeline(&pipeline);
   }
